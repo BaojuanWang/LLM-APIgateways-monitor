@@ -1973,3 +1973,66 @@ Call log:
 Call log:
   - navigating to ""https://yhapiplatform.com/"", waiting until ""domcontentloaded""
 "
+2026-12-06T15:58:57Z,web3router.ai,Web3Router,https://web3router.ai/,"Page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+"
+2026-12-06T15:58:57Z,ai.cc,,https://ai.cc/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://ai.cc/
+Call log:
+  - navigating to ""https://ai.cc/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,d5wa.com,,https://www.d5wa.com/,"Page.goto: net::ERR_CERT_DATE_INVALID at https://www.d5wa.com/
+Call log:
+  - navigating to ""https://www.d5wa.com/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,zxj-2023.github.io,,https://zxj-2023.github.io/,"Page.screenshot: Timeout 30000ms exceeded.
+Call log:
+  - taking page screenshot
+  - waiting for fonts to load...
+  - fonts loaded
+"
+2026-12-06T15:58:57Z,yunzhiapi.cn,,https://yunzhiapi.cn/,"Page.goto: Timeout 25000ms exceeded.
+Call log:
+  - navigating to ""https://yunzhiapi.cn/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,xunhupay.com,,https://www.xunhupay.com/,"Page.goto: Timeout 25000ms exceeded.
+Call log:
+  - navigating to ""https://www.xunhupay.com/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,aigcly.top,GPT2IMAGE - AI Chat-to-Image Generation Platform | GPT2IMAGE,https://aigcly.top/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://aigcly.top/
+Call log:
+  - navigating to ""https://aigcly.top/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,c9api.cn,C9API,https://c9api.cn/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://c9api.cn/
+Call log:
+  - navigating to ""https://c9api.cn/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,clawskills.shop,,https://clawskills.shop/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://clawskills.shop/
+Call log:
+  - navigating to ""https://clawskills.shop/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,creatraai.cn,CreatrA AI 中转站管理,https://creatraai.cn/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://creatraai.cn/
+Call log:
+  - navigating to ""https://creatraai.cn/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,dealise.xyz,,https://dealise.xyz/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://dealise.xyz/
+Call log:
+  - navigating to ""https://dealise.xyz/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,ecovai.cn,Ecovai API,https://ecovai.cn/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://ecovai.cn/
+Call log:
+  - navigating to ""https://ecovai.cn/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,lyrid.cn,Dewfall,https://lyrid.cn/,"Page.goto: net::ERR_CERT_COMMON_NAME_INVALID at https://lyrid.cn/
+Call log:
+  - navigating to ""https://lyrid.cn/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,moometalink.com,沐元智联,https://moometalink.com/,"Page.goto: net::ERR_CERT_DATE_INVALID at https://moometalink.com/
+Call log:
+  - navigating to ""https://moometalink.com/"", waiting until ""domcontentloaded""
+"
+2026-12-06T15:58:57Z,yhapiplatform.com,YH API Platform,https://yhapiplatform.com/,"Page.goto: net::ERR_CERT_AUTHORITY_INVALID at https://yhapiplatform.com/
+Call log:
+  - navigating to ""https://yhapiplatform.com/"", waiting until ""domcontentloaded""
+"
