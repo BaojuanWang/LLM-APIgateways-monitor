@@ -130,6 +130,15 @@ def evaluate_service(
         should_emit=False,
     )
 
+    # Scheduled copies of a human declaration do not add independent network evidence.
+    observations = [o for o in observations if o.online_status != "SERVICE_STOPPED"]
+    if not observations:
+        evidence.prior_state = "SERVICE_STOPPED"
+        evidence.new_state = "service_stopped"
+        evidence.notes.append("manual declaration only; no independent network observation")
+        return evidence
+    latest = observations[-1]
+
     # Walk backwards over the trailing run of observations in which the service
     # was not present *as itself*. An HTTP 200 that lands on unrelated parking
     # is not the service being alive, so a successful status alone is not

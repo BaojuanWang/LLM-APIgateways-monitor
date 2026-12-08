@@ -34,5 +34,5 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add results/monitor_results.csv results/stopped_service_rechecks.csv
+          git add -- results/history/ results/stopped_service_rechecks.csv
           git diff --staged --quiet || (git commit -m "recheck stopped services: $(date -u '+%Y-%m-%d') UTC" && git pull --rebase origin main && git push)

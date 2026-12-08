@@ -36,8 +36,6 @@ DEAD_STATUSES = {"DNS_FAIL", "PARKED_OR_FOR_SALE"} | SERVICE_STOPPED_STATUSES
 
 def classify_overall(status_counts):
     statuses = set(status_counts.keys())
-    if statuses & SERVICE_STOPPED_STATUSES:
-        return "DEAD"
     if statuses & ALIVE_STATUSES:
         return "ALIVE"
     if statuses <= UNCERTAIN_STATUSES:
@@ -93,7 +91,7 @@ def load_results():
         status = row.get("online_status", "")
         timestamp = row.get("timestamp", "")
         p["status_counts"][status] += 1
-        p["checks"].append({"timestamp": timestamp, "status": status})
+        p["checks"].append({"timestamp": timestamp, "status": status, "source": source, "http_status": row.get("http_status", "")})
 
         if timestamp > p["last_timestamp"]:
             p["last_timestamp"] = timestamp
@@ -245,7 +243,7 @@ def save_excel(platforms):
         ("判断规则", ""),
         ("ALIVE", "至少一次检测返回 ONLINE / Cloudflare / 444 / 登录页"),
         ("UNCERTAIN", "从未确认存活，且最近/历史结果仍需人工判断"),
-        ("DEAD", "所有检测均为 DNS_FAIL / PARKED_OR_FOR_SALE，或人工确认 SERVICE_STOPPED"),
+        ("DEAD", "所有检测均为 DNS_FAIL / PARKED_OR_FOR_SALE 或 SERVICE_STOPPED（从未可达）"),
         ("最新概览图", str(STATUS_SVG)),
         ("每日概览图目录", str(DAILY_STATUS_DIR)),
     ]

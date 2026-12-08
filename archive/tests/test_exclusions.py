@@ -205,3 +205,23 @@ def test_plan_queue_without_exclusions_is_unchanged(tmp_path):
     assert q["counts"]["questionable_selected"] == 0
     assert q["exclusions"]["applied"] is False
     assert {e["host"] for e in q["entries"]} == {"a.test", "b.test"}
+
+def test_archive_reader_includes_rotated_shard_and_fingerprint(tmp_path):
+    from archivelib.identity import monitor_source_fingerprint
+    from archivelib.tombstone import evaluate_service
+
+    _write_monitor(tmp_path, ["2026-06-15T00:00:00Z,a.test,,hvoy,ONLINE,200,,,,,"])
+    old = tmp_path / "results/monitor_results.csv"
+    shard = tmp_path / "results/history/monitor_results_2026-12_0002.csv"
+    shard.parent.mkdir()
+    header = old.read_text(encoding="utf-8-sig").splitlines()[0]
+    with shard.open("w", encoding="utf-8-sig") as stream:
+        stream.write(header + "\n")
+        for day in (1, 3, 5):
+            stream.write(f"2026-12-{day:02d}T00:00:00Z,a.test,,manual_stopped,SERVICE_STOPPED,,,,,,\n")
+    observations = load_monitor_history(tmp_path)
+    assert len(observations) == 4
+    assert load_monitor_history(tmp_path, limit_rows=2) == observations[-2:]
+    assert monitor_source_fingerprint(tmp_path)["shards"][0]["file"] == shard.relative_to(tmp_path).as_posix()
+    assert not evaluate_service(observations[1:], cfg={}).should_emit
+    assert not evaluate_service(observations, cfg={}).should_emit

@@ -17,7 +17,7 @@ RECHECK_CSV = BASE_DIR / "results" / "stopped_service_rechecks.csv"
 
 def append_rechecks(results):
     RECHECK_CSV.parent.mkdir(parents=True, exist_ok=True)
-    exists = RECHECK_CSV.exists()
+    exists = RECHECK_CSV.exists() and RECHECK_CSV.stat().st_size > 0
     with open(RECHECK_CSV, "a", newline="", encoding="utf-8-sig") as f:
         writer = csv.DictWriter(f, fieldnames=pipeline.RESULT_FIELDS)
         if not exists:
@@ -34,13 +34,16 @@ def main():
     results = []
     for domain, info in sorted(stopped.items()):
         # Remove the sentinel so check_one performs a real network request.
-        pipeline.STOPPED_SERVICES.pop(domain, None)
+        marker = pipeline.STOPPED_SERVICES.pop(domain)
         platform = {
             "domain": domain,
             "platform_name": info.get("platform_name", ""),
             "source": "stopped_recheck",
         }
-        result = pipeline.check_one(platform)
+        try:
+            result = pipeline.check_one(platform)
+        finally:
+            pipeline.STOPPED_SERVICES[domain] = marker
         result["source"] = "stopped_recheck"
         results.append(result)
         print(f"{domain:<35} {result['online_status']}")

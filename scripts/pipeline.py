@@ -5,6 +5,8 @@ LLM中转站监测流水线
 
 import csv
 import hashlib
+import io
+import json
 import re
 import time
 import random
@@ -50,6 +52,7 @@ REVIEW_FIELDS = [
 STOPPED_SERVICES = {
     "api.uglycat.cc": {
         "platform_name": "uglycat",
+        "marked_since": "2026-06-17T04:13:56Z",
         "final_url": "https://api.uglycat.cc/",
         "note": "人工确认：网站公告显示服务已停止维护，不是 DNS/服务器挂掉。",
     },
@@ -223,29 +226,46 @@ def check_one(p):
     return result
 
 
-def next_history_path():
-    """Choose a monthly CSV shard, rotating at 50 MiB to avoid GitHub's file limit."""
-    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
-    stem = f"monitor_results_{datetime.now(timezone.utc):%Y-%m}"
-    path = HISTORY_DIR / f"{stem}.csv"
-    part = 1
-    while path.exists() and path.stat().st_size >= MAX_HISTORY_BYTES:
-        part += 1
-        path = HISTORY_DIR / f"{stem}_{part:04d}.csv"
-    return path
-
-
-def append_results(results):
-    """Append new checks without modifying the near-limit legacy history CSV."""
+def append_results(results, *, regular_batch=False):
+    """Rotate before a UTF-8 record would exceed the cap, keeping CSV rows intact."""
     if not results:
         return None
-    path = next_history_path()
-    nonempty = path.exists() and path.stat().st_size > 0
-    with open(path, "a", newline="", encoding="utf-8" if nonempty else "utf-8-sig") as f:
-        writer = csv.DictWriter(f, fieldnames=RESULT_FIELDS)
-        if not nonempty:
-            writer.writeheader()
-        writer.writerows(results)
+    def encode(row):
+        stream = io.StringIO(newline="")
+        csv.DictWriter(stream, fieldnames=RESULT_FIELDS).writerow(row)
+        return stream.getvalue().encode("utf-8")
+
+    header = b"\xef\xbb\xbf" + encode(dict(zip(RESULT_FIELDS, RESULT_FIELDS)))
+    records = [encode(row) for row in results]
+    if any(len(header) + len(record) > MAX_HISTORY_BYTES for record in records):
+        raise ValueError("One result exceeds the shard limit")
+    HISTORY_DIR.mkdir(parents=True, exist_ok=True)
+    stem = f"monitor_results_{datetime.now(timezone.utc):%Y-%m}"
+    part = 1
+    parts = []
+    pos = 0
+    while pos < len(records):
+        name = stem if part == 1 else f"{stem}_{part:04d}"
+        path = HISTORY_DIR / f"{name}.csv"
+        size = path.stat().st_size if path.exists() else 0
+        # Always append chronologically if a previous rotation left some free space.
+        successor = HISTORY_DIR / f"{stem}_{part + 1:04d}.csv"
+        part += 1
+        if successor.exists() or (size or len(header)) + len(records[pos]) > MAX_HISTORY_BYTES:
+            continue
+        with path.open("ab") as stream:
+            if not size:
+                stream.write(header)
+            start = stream.tell()
+            while pos < len(records) and stream.tell() + len(records[pos]) <= MAX_HISTORY_BYTES:
+                stream.write(records[pos])
+                pos += 1
+            parts.append({"file": path.name, "start": start, "end": stream.tell()})
+    if regular_batch:
+        manifest = HISTORY_DIR.parent / "latest_monitor_batch.json"
+        temp = manifest.with_suffix(".tmp")
+        temp.write_text(json.dumps({"count": len(records), "parts": parts}) + "\n")
+        temp.replace(manifest)
     return path
 
 
@@ -306,7 +326,7 @@ def main():
             results.append(r)
             print(f"  [{done:3d}/{len(platforms)}] {r['domain']:<35} {r['online_status']}")
 
-    history_path = append_results(results)
+    history_path = append_results(results, regular_batch=True)
     review_count = append_needs_review(results)
     print_summary(results)
 

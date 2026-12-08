@@ -18,7 +18,7 @@ REACHABLE_STATUSES = {
 }
 
 
-def latest_rechecks():
+def reachable_rechecks():
     latest = {}
     if not RECHECK_CSV.exists():
         return latest
@@ -27,6 +27,10 @@ def latest_rechecks():
         for row in csv.DictReader(f):
             domain = row.get("domain", "").strip().lower()
             timestamp = row.get("timestamp", "")
+            if row.get("online_status") not in REACHABLE_STATUSES:
+                continue
+            if timestamp < pipeline.STOPPED_SERVICES.get(domain, {}).get("marked_since", ""):
+                continue
             if not domain:
                 continue
             if domain not in latest or timestamp > latest[domain].get("timestamp", ""):
@@ -59,21 +63,24 @@ def validated_platform_loader(original_loader):
 
 
 def main():
-    rechecks = latest_rechecks()
-    resumed = []
+    rechecks = reachable_rechecks()
 
-    for domain in list(pipeline.STOPPED_SERVICES):
-        row = rechecks.get(domain)
-        if row and row.get("online_status") in REACHABLE_STATUSES:
-            pipeline.STOPPED_SERVICES.pop(domain, None)
-            resumed.append(domain)
-
-    if resumed:
-        print("复查后恢复常规监控:", ", ".join(sorted(resumed)))
-
-    pipeline.load_platforms = validated_platform_loader(pipeline.load_platforms)
-    pipeline.main()
-
+    # Restore configuration after the run. A later DNS failure cannot renew a
+    # superseded human declaration. A dated new declaration can supersede old checks.
+    original_stopped = pipeline.STOPPED_SERVICES
+    original_loader = pipeline.load_platforms
+    resumed = sorted(set(original_stopped) & set(rechecks))
+    try:
+        if resumed:
+            print("复查后恢复常规监控:", ", ".join(resumed))
+        # Keep manually listed domains in the roster even after resuming real probes.
+        platforms = validated_platform_loader(original_loader)()
+        pipeline.load_platforms = lambda: platforms
+        pipeline.STOPPED_SERVICES = {d: v for d, v in original_stopped.items() if d not in resumed}
+        pipeline.main()
+    finally:
+        pipeline.STOPPED_SERVICES = original_stopped
+        pipeline.load_platforms = original_loader
 
 if __name__ == "__main__":
     main()
