@@ -7,9 +7,11 @@ from pathlib import Path
 from unittest.mock import patch
 
 import monitor_history as history
+import model_price_probe
 import monitor_runner
 import pipeline
 import recheck_stopped
+import screenshot
 import summarize
 import summarize_runner as summary
 
@@ -111,6 +113,72 @@ class HistoryTests(unittest.TestCase):
         self.assertEqual(history.technical_state("DNS_FAIL","502"),"UNCERTAIN")
         self.assertEqual(history.technical_state("TIMEOUT",""),"UNCERTAIN")
         self.assertEqual(history.technical_state("ONLINE","200"),"REACHABLE")
+
+    def test_summary_csv_contract(self):
+        legacy_columns = [
+            "domain", "platform_name", "current_state", "latest_status",
+            "latest_timestamp", "recent_statuses", "consecutive_non_alive",
+            "ever_seen_alive", "last_seen_alive", "first_seen", "total_checks",
+        ]
+        prior = [
+            record("stale.example", "2026-06-01T00:00:00Z"),
+            record("down.example", "2026-12-07T06:00:00Z", "DNS_FAIL", ""),
+            record("down.example", "2026-12-07T12:00:00Z", "DNS_FAIL", ""),
+        ]
+        stamp = "2026-12-08T00:00:00Z"
+        batch = [
+            record("up.example", stamp),
+            record("uncertain.example", stamp, "TIMEOUT", ""),
+            record("down.example", stamp, "DNS_FAIL", ""),
+            record("marked.example", stamp, "SERVICE_STOPPED", "", "manual_stopped"),
+        ]
+        pipeline.append_results(prior)
+        pipeline.append_results(batch, regular_batch=True)
+        output = self.results / "current_status.csv"
+        review = self.results / "current_needs_review.csv"
+        with (patch.object(summary, "RESULTS_DIR", self.results),
+              patch.object(summary, "CURRENT_STATUS_CSV", output),
+              patch.object(summary, "CURRENT_REVIEW_CSV", review)):
+            summary.save_current_status(summarize.load_results())
+        with output.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            columns = reader.fieldnames
+            rows = {r["domain"]: r for r in reader}
+        self.assertEqual(columns[:len(legacy_columns)], legacy_columns)
+        self.assertEqual(len(set(columns)), len(columns))
+        self.assertEqual({d: r["current_state"] for d, r in rows.items()}, {
+            "up.example": "ALIVE", "uncertain.example": "UNCERTAIN", "down.example": "DEAD",
+            "marked.example": "MANUAL_STOPPED", "stale.example": "NOT_IN_BATCH",
+        })
+        self.assertEqual(rows["stale.example"]["ever_seen_alive"], "yes")
+        self.assertEqual(rows["marked.example"]["network_checks"], "0")
+        with review.open(encoding="utf-8-sig", newline="") as stream:
+            reader = csv.DictReader(stream)
+            self.assertEqual(reader.fieldnames, columns)
+            self.assertEqual({r["domain"] for r in reader}, rows.keys() - {"up.example"})
+
+    def test_screenshot_and_price_inputs_after_a_later_recheck(self):
+        stamp = "2026-12-08T00:00:00Z"
+        batch = [
+            record("up.example", stamp),
+            record("blocked.example", stamp, "CLOUDFLARE_OR_BLOCKED", "403"),
+            record("marked.example", stamp, "SERVICE_STOPPED", "", "manual_stopped"),
+        ]
+        pipeline.append_results(batch, regular_batch=True)
+        pipeline.append_results([record("marked.example", "2026-12-09T00:00:00Z",
+                                        source="stopped_recheck")])
+        with (patch.object(screenshot, "RESULTS_DIR", self.results),
+              patch.object(screenshot, "CONFIRMED_BLOCKED_CSV", self.results / "confirmed.csv")):
+            sites, screenshot_time, manual, blocked = screenshot.load_latest_round()
+        self.assertEqual(set(sites), {"up.example"})
+        self.assertEqual([r["domain"] for r in manual], ["blocked.example"])
+        self.assertEqual(blocked, manual)
+        with (patch.object(model_price_probe, "RESULTS_CSV", self.results / "monitor_results.csv"),
+              patch.object(model_price_probe, "MAX_SITES", 0)):
+            prices, price_time = model_price_probe.load_latest_round()
+        self.assertEqual({r["domain"]: r["online_status"] for r in prices},
+                         {r["domain"]: r["online_status"] for r in batch})
+        self.assertEqual((screenshot_time, price_time), (stamp, stamp))
 
 
 if __name__=="__main__":
