@@ -9,6 +9,8 @@ collision-resistant encoding of a single observed host.
 from __future__ import annotations
 
 import csv
+from collections import deque
+from itertools import islice
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -225,6 +227,19 @@ def is_monitor_sentinel(host: str) -> bool:
     return (host or "").strip().lower() in MONITOR_SENTINELS
 
 
+def _monitor_paths(repo: Path) -> list[Path]:
+    legacy = repo / MONITOR_RESULTS
+    return ([legacy] if legacy.is_file() else []) + sorted(
+        (legacy.parent / "history").glob("monitor_results_*.csv")
+    )
+
+
+def _monitor_rows(repo: Path):
+    for path in _monitor_paths(repo):
+        with path.open(encoding="utf-8-sig", newline="") as stream:
+            yield from csv.DictReader(stream)
+
+
 def load_monitor_history(
     repo: Path, *, limit_rows: int | None = None, include_sentinels: bool = False
 ) -> list[MonitorObservation]:
@@ -234,10 +249,11 @@ def load_monitor_history(
     runs that do not need the full multi-year history. Documented sentinels
     (see ``MONITOR_SENTINELS``) are excluded unless ``include_sentinels`` is set.
     """
-    path = repo / MONITOR_RESULTS
-    rows = _read_csv(path)
-    if limit_rows is not None and len(rows) > limit_rows:
-        rows = rows[-limit_rows:]
+    rows = _monitor_rows(repo)
+    if limit_rows and limit_rows > 0:
+        rows = deque(rows, maxlen=limit_rows)
+    elif limit_rows and limit_rows < 0:
+        rows = islice(rows, -limit_rows, None)
     observations: list[MonitorObservation] = []
     for row in rows:
         raw_domain = row.get("domain", "")
@@ -277,12 +293,18 @@ def group_by_service(observations: list[MonitorObservation]) -> dict[str, list[M
 
 def monitor_source_fingerprint(repo: Path) -> dict:
     """Provenance for whichever monitor file drove a decision."""
-    path = repo / MONITOR_RESULTS
-    if not path.exists():
-        return {"file": MONITOR_RESULTS, "exists": False, "sha256": None, "size_bytes": None}
-    return {
-        "file": MONITOR_RESULTS,
-        "exists": True,
-        "sha256": sha256_file(path),
-        "size_bytes": path.stat().st_size,
-    }
+    def fingerprint(path: Path) -> dict:
+        exists = path.is_file()
+        return {
+            "file": path.relative_to(repo).as_posix(),
+            "exists": exists,
+            "sha256": sha256_file(path) if exists else None,
+            "size_bytes": path.stat().st_size if exists else None,
+        }
+
+    legacy = repo / MONITOR_RESULTS
+    result = fingerprint(legacy)
+    shards = [fingerprint(p) for p in _monitor_paths(repo) if p != legacy]
+    if shards:
+        result["shards"] = shards
+    return result
