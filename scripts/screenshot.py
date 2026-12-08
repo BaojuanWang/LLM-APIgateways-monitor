@@ -11,6 +11,7 @@
 """
 
 import csv
+from monitor_history import latest_batch
 import time
 import random
 from datetime import datetime, timezone
@@ -80,65 +81,31 @@ def manual_confirmation_row(row, latest_ts):
     }
 
 
-def newest_results_csv():
-    """New checks live in size-bounded monthly shards; use legacy if none exist."""
-    shards = sorted(HISTORY_DIR.glob("monitor_results_*.csv"))
-    return shards[-1] if shards else RESULTS_CSV
-
-
-def load_latest_round(results_csv):
-    """
-    读取 monitor_results.csv，取最新一轮（timestamp 最大的那批）。
-    返回可自动截图站点、最新 timestamp、需要手动确认截图的站点、全部被拦截站点。
-    """
-    if not results_csv.exists():
-        return {}, "", [], []
-
-    # 先找最新 timestamp
-    latest_ts = ""
-    with open(results_csv, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            ts = row.get("timestamp", "")
-            if ts > latest_ts:
-                latest_ts = ts
-
-    if not latest_ts:
-        return {}, "", [], []
-
+def load_latest_round():
+    batch = latest_batch(RESULTS_DIR)
+    latest_ts = max(row["timestamp"] for row in batch)
     confirmed_blocked = load_confirmed_blocked_domains()
-
-    # 读取最新一轮数据（同一轮的 timestamp 精确到秒可能有细微差异，取最近1分钟内的）
-    from datetime import datetime
-    latest_dt = datetime.fromisoformat(latest_ts.replace("Z", "+00:00"))
-
     sites = {}
     manual_confirmation = []
     blocked_sites = []
-    with open(results_csv, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            ts = row.get("timestamp", "")
-            if not ts:
-                continue
-            dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-            # 同一轮：在最新 timestamp 的 5 分钟窗口内
-            if abs((latest_dt - dt).total_seconds()) <= 300:
-                domain = row.get("domain", "").strip()
-                status = row.get("online_status", "")
-                if not domain:
-                    continue
-                if status in MANUAL_CONFIRM_STATUSES:
-                    blocked_row = manual_confirmation_row(row, latest_ts)
-                    blocked_sites.append(blocked_row)
-                    if domain.lower() not in confirmed_blocked:
-                        manual_confirmation.append(blocked_row)
-                    continue
-                if status not in SKIP_STATUSES:
-                    sites[domain] = {
-                        "hash":          row.get("html_hash", ""),
-                        "final_url":     row.get("final_url", ""),
-                        "platform_name": row.get("platform_name", ""),
-                        "status":        status,
-                    }
+    for row in batch:
+        domain = row.get("domain", "").strip()
+        status = row.get("online_status", "")
+        if not domain:
+            continue
+        if status in MANUAL_CONFIRM_STATUSES:
+            blocked_row = manual_confirmation_row(row, latest_ts)
+            blocked_sites.append(blocked_row)
+            if domain.lower() not in confirmed_blocked:
+                manual_confirmation.append(blocked_row)
+            continue
+        if status not in SKIP_STATUSES:
+            sites[domain] = {
+                "hash":          row.get("html_hash", ""),
+                "final_url":     row.get("final_url", ""),
+                "platform_name": row.get("platform_name", ""),
+                "status":        status,
+            }
 
     return sites, latest_ts, manual_confirmation, blocked_sites
 
@@ -307,7 +274,7 @@ def main():
     print(f"开始截图  {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
     print(f"{'='*50}")
 
-    sites, latest_ts, manual_confirmation, blocked_sites = load_latest_round(newest_results_csv())
+    sites, latest_ts, manual_confirmation, blocked_sites = load_latest_round()
     write_manual_confirmation(manual_confirmation, latest_ts, len(blocked_sites))
 
     last_hashes = load_last_hashes()

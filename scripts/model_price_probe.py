@@ -1,7 +1,7 @@
 """
 Probe model/pricing pages for LLM relay sites.
 
-Reads the latest round from results/monitor_results.csv and writes a best-effort
+Reads the latest complete regular round and writes a best-effort
 price snapshot plus a one-row-per-site summary under results/.
 """
 
@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import urljoin, urlparse
 
 import requests
+from monitor_history import latest_batch
 
 BASE_DIR = Path(__file__).parent.parent
 RESULTS_CSV = BASE_DIR / "results" / "monitor_results.csv"
@@ -141,41 +142,10 @@ def origin_from_url(url, domain):
 
 
 def load_latest_round():
-    if not RESULTS_CSV.exists():
-        raise FileNotFoundError(f"Missing {RESULTS_CSV}")
-
-    latest_ts = ""
-    with open(RESULTS_CSV, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            ts = row.get("timestamp", "")
-            if ts > latest_ts:
-                latest_ts = ts
-
-    if not latest_ts:
-        return [], ""
-
-    latest_dt = datetime.fromisoformat(latest_ts.replace("Z", "+00:00"))
-    sites = {}
-    with open(RESULTS_CSV, encoding="utf-8-sig") as f:
-        for row in csv.DictReader(f):
-            ts = row.get("timestamp", "")
-            if not ts:
-                continue
-            dt = datetime.fromisoformat(ts.replace("Z", "+00:00"))
-            if abs((latest_dt - dt).total_seconds()) > 300:
-                continue
-
-            domain = row.get("domain", "").strip()
-            if not domain:
-                continue
-            sites[domain] = {
-                "domain": domain,
-                "platform_name": row.get("platform_name", ""),
-                "online_status": row.get("online_status", ""),
-                "final_url": row.get("final_url", ""),
-            }
-
-    rows = list(sites.values())
+    batch = latest_batch(RESULTS_CSV.parent)
+    latest_ts = max(row["timestamp"] for row in batch)
+    rows = [{field: row[field] for field in ("domain", "platform_name", "online_status", "final_url")}
+            for row in batch]
     rows.sort(key=lambda x: x["domain"])
     if MAX_SITES > 0:
         rows = rows[:MAX_SITES]
