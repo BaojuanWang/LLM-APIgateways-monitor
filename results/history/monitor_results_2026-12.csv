@@ -23046,3 +23046,4 @@
 2026-12-13T12:39:47Z,yun618.top,,discovery,TIMEOUT,,,,,,"HTTPConnectionPool(host='yun618.top', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='yun618.top', port=80) at 0x7afbf4aa1e90>, 'Connection to yun618.to"
 2026-12-13T12:40:01Z,deerapi.com,DeerAPI,discovery,TIMEOUT,,,,,,"HTTPSConnectionPool(host='deerapi.com', port=443): Read timed out. (read timeout=15)"
 2026-12-13T12:37:34Z,lkyujun.cn,想要照亮世界,discovery,TIMEOUT,,,,,,"HTTPConnectionPool(host='lkyujun.cn', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='lkyujun.cn', port=80) at 0x7afbf4b55350>, 'Connection to lkyujun.c"
+2026-12-13T19:16:51Z,api.uglycat.cc,uglycat,stopped_recheck,DNS_FAIL,,,,,,"HTTPConnectionPool(host='api.uglycat.cc', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(""HTTPConnection(host='api.uglycat.cc', port=80): Failed to resolve 'api.uglycat.cc' "
