@@ -67929,3 +67929,4 @@
 2026-12-27T05:08:56Z,yun618.top,,discovery,TIMEOUT,,,,,,"HTTPConnectionPool(host='yun618.top', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='yun618.top', port=80) at 0x7f79743755d0>, 'Connection to yun618.to"
 2026-12-27T05:09:00Z,yyc.lat,YYC API,discovery,TIMEOUT,,,,,,"HTTPSConnectionPool(host='yyc.lat', port=443): Read timed out. (read timeout=15)"
 2026-12-27T05:09:05Z,zhumengwangluo.top,筑梦工作台,discovery,TIMEOUT,,,,,,"HTTPConnectionPool(host='zhumengwangluo.top', port=80): Max retries exceeded with url: / (Caused by ConnectTimeoutError(<HTTPConnection(host='zhumengwangluo.top', port=80) at 0x7f7974123dd0>, 'Connect"
+2026-12-27T11:18:09Z,api.uglycat.cc,uglycat,stopped_recheck,DNS_FAIL,,,,,,"HTTPConnectionPool(host='api.uglycat.cc', port=80): Max retries exceeded with url: / (Caused by NameResolutionError(""HTTPConnection(host='api.uglycat.cc', port=80): Failed to resolve 'api.uglycat.cc' "
