@@ -1,15 +1,15 @@
 ﻿domain,platform_name,综合判断,检测次数,各状态明细,最近状态,最近检测时间,最终URL,备注
-api.ant-ling.com,,UNCERTAIN,562,"HTTP_404×549, TIMEOUT×13",HTTP_404,2027-01-01T14:57:32Z,https://api.ant-ling.com/,请用国内网络手动验证
-api.apimart.ai,APIMart,UNCERTAIN,562,"HTTP_404×561, TIMEOUT×1",HTTP_404,2027-01-01T14:54:22Z,https://api.apimart.ai/,请用国内网络手动验证
-api.cometapi.com,CometAPI,UNCERTAIN,562,"DNS_FAIL×1, HTTP_404×561",HTTP_404,2027-01-01T14:54:26Z,https://api.cometapi.com/,请用国内网络手动验证
-api.knox.chat,KnoxChat,UNCERTAIN,562,"DNS_FAIL×2, HTTP_404×558, HTTP_ERROR×1, TIMEOUT×1",DNS_FAIL,2027-01-01T14:54:30Z,,请用国内网络手动验证
-apicn-platform.ope.ai,Platform Console,UNCERTAIN,562,"DNS_FAIL×109, HTTP_404×452, TIMEOUT×1",DNS_FAIL,2027-01-01T14:54:44Z,,请用国内网络手动验证
-boya.one,伯牙中转,UNCERTAIN,701,HTTP_ERROR×701,HTTP_ERROR,2027-01-01T14:53:09Z,,请用国内网络手动验证
-cloud.dataeyes.ai,dataeyes API,UNCERTAIN,562,HTTP_404×562,HTTP_404,2027-01-01T14:54:57Z,https://cloud.dataeyes.ai/,请用国内网络手动验证
-cn.crazyrouter.com,Crazyrouter,UNCERTAIN,562,HTTP_404×562,HTTP_404,2027-01-01T14:55:01Z,https://cn.crazyrouter.com/,请用国内网络手动验证
-corenode.best,源点算力API,UNCERTAIN,550,TIMEOUT×550,TIMEOUT,2027-01-01T14:59:13Z,,请用国内网络手动验证
-ctrl.maton.ai,,UNCERTAIN,562,"HTTP_404×561, TIMEOUT×1",HTTP_404,2027-01-01T14:57:35Z,https://ctrl.maton.ai/,请用国内网络手动验证
-deepseek-api.com.cn,TokenAPI - 全球AI模型聚合平台,UNCERTAIN,550,"HTTP_ERROR×490, TIMEOUT×60",HTTP_ERROR,2027-01-01T14:59:23Z,,请用国内网络手动验证
-gw.claudeapi.com,Claude Api,UNCERTAIN,562,"HTTP_404×561, TIMEOUT×1",HTTP_404,2027-01-01T14:55:31Z,https://gw.claudeapi.com/,请用国内网络手动验证
-tokenhub-intl.tencentcloudmaas.com,,UNCERTAIN,562,"HTTP_404×560, TIMEOUT×2",HTTP_404,2027-01-01T14:57:37Z,https://tokenhub-intl.tencentcloudmaas.com/,请用国内网络手动验证
-tokenhub.tencentcloudmaas.com,,UNCERTAIN,562,"HTTP_404×560, TIMEOUT×2",HTTP_404,2027-01-01T14:57:38Z,https://tokenhub.tencentcloudmaas.com/,请用国内网络手动验证
+api.ant-ling.com,,UNCERTAIN,563,"HTTP_404×550, TIMEOUT×13",HTTP_404,2027-01-01T23:31:16Z,https://api.ant-ling.com/,请用国内网络手动验证
+api.apimart.ai,APIMart,UNCERTAIN,563,"HTTP_404×562, TIMEOUT×1",HTTP_404,2027-01-01T23:28:03Z,https://api.apimart.ai/,请用国内网络手动验证
+api.cometapi.com,CometAPI,UNCERTAIN,563,"DNS_FAIL×1, HTTP_404×562",HTTP_404,2027-01-01T23:28:06Z,https://api.cometapi.com/,请用国内网络手动验证
+api.knox.chat,KnoxChat,UNCERTAIN,563,"DNS_FAIL×3, HTTP_404×558, HTTP_ERROR×1, TIMEOUT×1",DNS_FAIL,2027-01-01T23:28:11Z,,请用国内网络手动验证
+apicn-platform.ope.ai,Platform Console,UNCERTAIN,563,"DNS_FAIL×110, HTTP_404×452, TIMEOUT×1",DNS_FAIL,2027-01-01T23:28:22Z,,请用国内网络手动验证
+boya.one,伯牙中转,UNCERTAIN,702,HTTP_ERROR×702,HTTP_ERROR,2027-01-01T23:26:40Z,,请用国内网络手动验证
+cloud.dataeyes.ai,dataeyes API,UNCERTAIN,563,HTTP_404×563,HTTP_404,2027-01-01T23:28:37Z,https://cloud.dataeyes.ai/,请用国内网络手动验证
+cn.crazyrouter.com,Crazyrouter,UNCERTAIN,563,HTTP_404×563,HTTP_404,2027-01-01T23:28:42Z,https://cn.crazyrouter.com/,请用国内网络手动验证
+corenode.best,源点算力API,UNCERTAIN,551,TIMEOUT×551,TIMEOUT,2027-01-01T23:33:28Z,,请用国内网络手动验证
+ctrl.maton.ai,,UNCERTAIN,563,"HTTP_404×562, TIMEOUT×1",HTTP_404,2027-01-01T23:31:17Z,https://ctrl.maton.ai/,请用国内网络手动验证
+deepseek-api.com.cn,TokenAPI - 全球AI模型聚合平台,UNCERTAIN,551,"HTTP_ERROR×491, TIMEOUT×60",HTTP_ERROR,2027-01-01T23:33:33Z,,请用国内网络手动验证
+gw.claudeapi.com,Claude Api,UNCERTAIN,563,"HTTP_404×562, TIMEOUT×1",HTTP_404,2027-01-01T23:29:14Z,https://gw.claudeapi.com/,请用国内网络手动验证
+tokenhub-intl.tencentcloudmaas.com,,UNCERTAIN,563,"HTTP_404×561, TIMEOUT×2",HTTP_404,2027-01-01T23:31:19Z,https://tokenhub-intl.tencentcloudmaas.com/,请用国内网络手动验证
+tokenhub.tencentcloudmaas.com,,UNCERTAIN,563,"HTTP_404×561, TIMEOUT×2",HTTP_404,2027-01-01T23:31:21Z,https://tokenhub.tencentcloudmaas.com/,请用国内网络手动验证
